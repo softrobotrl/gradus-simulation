@@ -138,13 +138,33 @@ def main() -> None:
     p.add_argument("--dr-ramp", type=int, default=300,
                    help="iterations to widen randomization from nominal to full (0 = full at once)")
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--experiment", default="", metavar="NAME",
+                   help="a named setup from single_leg_demo/experiments, e.g. aligned_leg/v5 "
+                        "(list them: python -m single_leg_demo.experiments)")
     p.add_argument("--wandb", default="", metavar="PROJECT",
                    help="also log to Weights & Biases (needs `wandb login`), e.g. --wandb single-leg")
     p.add_argument("--wandb-entity", default="gradus-rl", help="W&B team or user (default: the team)")
     p.add_argument("--device", type=str, default="cuda" if torch.cuda.is_available() else "cpu")
     args = p.parse_args()
 
-    name = args.run_name or time.strftime("run_%Y%m%d_%H%M%S")
+    exp, modified = None, []
+    if args.experiment:
+        from single_leg_demo import experiments
+        exp = experiments.load(args.experiment)
+        modified = [f"train_cpu.{k}" for k in experiments.apply_train(args, p, exp, "train_cpu")]
+        # anything else given on the command line changes the setup: recorded, not hidden
+        defaults = vars(p.parse_args([]))
+        env_flags = [k for k in ("residual_scale", "cmd_min", "cmd_max", "cmd_period", "vel_weight",
+                                 "vel_sigma", "vel_l2_weight", "progress_weight", "action_l2_weight",
+                                 "reset_noise", "bend_limit", "cmd_ramp", "rate_weight", "accel_weight",
+                                 "shock_weight", "tension_limit_weight", "bend_limit_weight",
+                                 "impact_weight", "slip_weight", "curriculum_k0", "lat_free", "foot_free",
+                                 "rail_friction", "vel_avg_tau", "obs_mode", "obs_history")
+                     if getattr(args, k) is not None]
+        modified += env_flags + [f"set {s}" for s in args.set]
+        modified += [k for k in ("reward", "dr") if getattr(args, k) != defaults[k]]
+    name = args.run_name or (f"{args.experiment.replace('/', '-')}_s{args.seed}" if exp
+                             else time.strftime("run_%Y%m%d_%H%M%S"))
     run_dir = Path("logs/single_leg_demo") / name
 
     cfg = RigConfig(
@@ -156,6 +176,8 @@ def main() -> None:
         dr_enabled=args.dr,
     )
     rewards.apply_preset(cfg, args.reward)
+    if exp:
+        experiments.apply_env(cfg, exp)
     for key in ("residual_scale", "cmd_min", "cmd_max", "cmd_period",
                 "vel_weight", "vel_sigma", "vel_l2_weight", "progress_weight",
                 "action_l2_weight", "reset_noise", "bend_limit",
@@ -170,6 +192,16 @@ def main() -> None:
     # Fixed command normaliser for the whole run; keeping it independent of
     # the per-segment sampled magnitude makes the observation well defined.
     cfg.obs_cmd_scale = cfg.cmd_max
+    args.dr = cfg.dr_enabled            # the experiment may switch randomization on
+
+    from single_leg_demo.experiments import git_info
+    git = git_info()
+    if git["dirty"]:
+        print("* WARNING: uncommitted changes; this run cannot be reproduced from commit "
+              f"{git['commit']} (recorded as dirty)")
+    if modified:
+        print(f"* WARNING: {args.experiment} changed on the command line: {', '.join(modified)} "
+              "(recorded; consider a new experiment file instead)")
 
     torch.manual_seed(cfg.seed)
     torch.cuda.manual_seed_all(cfg.seed)
@@ -181,6 +213,9 @@ def main() -> None:
         "environment": asdict(cfg),
         "training": train_cfg,
         "device": args.device,
+        "experiment": ({"name": exp["name"], "chain": exp["chain"], "modified": modified}
+                       if exp else None),
+        "git": git,
     }
     run_dir.mkdir(parents=True, exist_ok=True)     # after the config is known to be valid
     (run_dir / "config.json").write_text(json.dumps(settings, indent=2))
@@ -194,8 +229,11 @@ def main() -> None:
         import os
         import wandb
         os.environ["WANDB_USERNAME"] = args.wandb_entity
+        tags = [f"layout:{cfg.servo_layout}", f"reward:{cfg.reward_preset}", "trainer:cpu"]
+        tags += (["modified"] if modified else []) + (["dirty"] if git["dirty"] else [])
         wandb.init(project=args.wandb, entity=args.wandb_entity, name=name, config=settings,
-                   dir=str(run_dir))
+                   dir=str(run_dir), group=args.experiment or None,
+                   tags=tags + ([f"exp:{args.experiment}"] if exp else []))
         train_cfg["logger"] = {"class_name": "WandbLogWriter", "project_name": args.wandb}
 
         class _Cfg(dict):        # rsl-rl's W&B writer calls env.cfg.to_dict()
@@ -203,6 +241,17 @@ def main() -> None:
                 return dict(self)
         env.cfg = _Cfg(env.cfg)
     runner = OnPolicyRunner(env, train_cfg, str(run_dir), device=args.device)
+    # rsl-rl closes its logger (and the W&B run) whenever learn() returns, but
+    # this script calls learn() in chunks (warm-up, randomization ramp): keep
+    # it open and close it once, after the final save.
+    close_logger = runner.logger.stop_logging_writer
+    runner.logger.stop_logging_writer = lambda: None
+    open_logger = runner.logger.init_logging_writer
+
+    def open_logger_once():              # and open it once, not again at every chunk
+        open_logger()
+        runner.logger.init_logging_writer = lambda: None
+    runner.logger.init_logging_writer = open_logger_once
     if args.resume:
         runner.load(str(args.resume), map_location=args.device)
         print(f"* resumed {args.resume} at iteration {runner.current_learning_iteration}")
@@ -300,6 +349,7 @@ def main() -> None:
             print(f"* saved {final}")
         except Exception as exc:  # keep the last periodic checkpoint usable
             print(f"* final save failed: {exc}")
+        close_logger()
         env.close()
 
 

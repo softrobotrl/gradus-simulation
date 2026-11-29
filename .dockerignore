@@ -1,0 +1,9 @@
+# Keep the container small: run outputs, caches and local tools are not needed to train.
+logs/
+**/__pycache__/
+*.pyc
+wandb/
+onshape-mcp/
+paper.pdf
+urdf/gradus/*.zip
+.venv/

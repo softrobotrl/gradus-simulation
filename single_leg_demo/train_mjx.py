@@ -45,7 +45,9 @@ def export_policy(params, path: Path, activation: str) -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--run-name", required=True)
+    p.add_argument("--experiment", default="", metavar="NAME",
+                   help="a named setup from single_leg_demo/experiments, e.g. aligned_leg/v5")
+    p.add_argument("--run-name", default="", help="default: <experiment>_s<seed>")
     p.add_argument("--num-envs", type=int, default=4096)
     p.add_argument("--timesteps", type=float, default=100e6)
     p.add_argument("--episode-steps", type=int, default=600)
@@ -68,6 +70,18 @@ def main() -> None:
     p.add_argument("--wandb", default="", metavar="PROJECT", help="also log to Weights & Biases, e.g. single-leg")
     p.add_argument("--wandb-entity", default="gradus-rl", help="W&B team or user (default: the team)")
     args = p.parse_args()
+    exp, modified = None, []
+    if args.experiment:
+        from single_leg_demo import experiments
+        exp = experiments.load(args.experiment)
+        modified = [f"train_mjx.{k}" for k in experiments.apply_train(args, p, exp, "train_mjx")]
+        defaults = vars(p.parse_args([]))
+        modified += [k for k in ("rail_friction", "cmd_min", "cmd_max", "cmd_period") if getattr(args, k) is not None]
+        modified += [f"set {x}" for x in args.set] + [k for k in ("reward", "dr") if getattr(args, k) != defaults[k]]
+    if not args.run_name:
+        if not exp:
+            raise SystemExit("give --experiment or --run-name")
+        args.run_name = f"{args.experiment.replace('/', '-')}_s{args.seed}"
 
     from brax.training.agents.ppo import networks as ppo_networks
     from brax.training.agents.ppo import train as ppo
@@ -78,17 +92,28 @@ def main() -> None:
     cfg = RigConfig(num_envs=1, num_threads=8, episode_steps=args.episode_steps, seed=args.seed,
                     curriculum_iter_steps=args.unroll, dr_enabled=args.dr)
     rewards.apply_preset(cfg, args.reward)
+    if exp:
+        experiments.apply_env(cfg, exp)
     for key in ("rail_friction", "cmd_min", "cmd_max", "cmd_period"):
         if getattr(args, key) is not None:
             setattr(cfg, key, getattr(args, key))
     rewards.apply_overrides(cfg, args.set)
     cfg.obs_cmd_scale = cfg.cmd_max
+    cfg.num_envs, cfg.num_threads = 1, 8          # the reset-bank builder's batch, not the GPU env count
+    from single_leg_demo.experiments import git_info
+    git = git_info()
+    if git["dirty"]:
+        print(f"* WARNING: uncommitted changes; not reproducible from commit {git['commit']} (recorded as dirty)")
+    if modified:
+        print(f"* WARNING: {args.experiment} changed on the command line: {', '.join(modified)} (recorded)")
 
     run_dir = Path("logs/single_leg_demo") / args.run_name
     run_dir.mkdir(parents=True, exist_ok=True)
     train_cfg = {k: v for k, v in vars(args).items() if k not in ("set",)}
     (run_dir / "config.json").write_text(json.dumps(
-        {"environment": asdict(cfg), "training": {"trainer": "brax_ppo", **train_cfg}}, indent=2))
+        {"environment": asdict(cfg), "training": {"trainer": "brax_ppo", **train_cfg},
+         "experiment": ({"name": exp["name"], "chain": exp["chain"], "modified": modified} if exp else None),
+         "git": git}, indent=2))
     print(f"* run {run_dir}; devices {jax.devices()}", flush=True)
 
     t0 = time.time()
@@ -100,8 +125,14 @@ def main() -> None:
     logger = None
     if args.wandb:
         import wandb
+        tags = [f"layout:{cfg.servo_layout}", f"reward:{cfg.reward_preset}", "trainer:mjx"]
+        tags += (["modified"] if modified else []) + (["dirty"] if git["dirty"] else [])
+        tags += [f"exp:{args.experiment}"] if exp else []
         logger = wandb.init(project=args.wandb, entity=args.wandb_entity, name=args.run_name,
-                            config={"environment": asdict(cfg), "training": train_cfg})
+                            group=args.experiment or None, tags=tags,
+                            config={"environment": asdict(cfg), "training": train_cfg,
+                                    "experiment": exp and {"name": exp["name"], "chain": exp["chain"],
+                                                           "modified": modified}, "git": git})
 
     start = time.time()
 
@@ -130,6 +161,8 @@ def main() -> None:
 
     def save(step, make_policy, params):
         export_policy(params, run_dir / "policy.npz", activation)
+        if logger:              # keep the policy with the run (a cloud container's disk is temporary)
+            logger.save(str(run_dir / "policy.npz"), base_path=str(run_dir), policy="live")
 
     batch = args.num_envs // args.minibatches
     make_inference, params, _ = ppo.train(

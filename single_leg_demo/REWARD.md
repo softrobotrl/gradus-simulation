@@ -100,8 +100,11 @@ field's type (`true`/`false`, numbers, `(0.3, 1.0)` for ranges).
    (`_obs_critic`), as v4 does with the scored speed.
 5. Add its parameter names to `REWARD_FIELDS` in rewards.py if they only
    change the reward (lockstep scoring relies on this list).
-6. To make it a preset, add `"v5": {...}` to `PRESETS`.  Do not edit old presets:
-   past runs and results refer to them.
+6. To try a reward change, put the weights in an experiment file
+   (`single_leg_demo/experiments/`, see its README): `env:` takes any field,
+   e.g. `idle_weight: 2.0`.  **Do not add a preset for a tweak.**  A new preset
+   (`"v6": {...}` in `PRESETS`) is only for a reward the team has agreed is the
+   new standard, as v5 became.  Never edit old presets: past runs refer to them.
 
 ## Check before you train
 

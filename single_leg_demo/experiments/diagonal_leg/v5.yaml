@@ -1,0 +1,5 @@
+description: Diagonal-cable leg as in the CAD (paired_x), otherwise the same as aligned_leg/v5
+base: aligned_leg/v5
+env:
+  servo_layout: paired_x
+  leg_yaw_deg: 0
