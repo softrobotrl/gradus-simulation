@@ -1,0 +1,328 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="leg_o2r_qh93wj8m">
+  <compiler angle="radian" meshdir="assets" autolimits="true" />
+  <default>
+    <default class="leg_o2r_qh93wj8m">
+      <joint frictionloss="0.1" armature="0.005" />
+      <position kp="50" dampratio="1" />
+      <default class="visual">
+        <geom type="mesh" contype="0" conaffinity="0" group="2" density="0" />
+      </default>
+      <default class="collision">
+        <geom group="3" density="1240.0" />
+      </default>
+    </default>
+  </default>
+  <worldbody>
+    <body name="asy_hip_mount" pos="0 0 0" quat="1 0 0 0" childclass="leg_o2r_qh93wj8m">
+      <geom type="mesh" class="visual" pos="0.075 6.9388939e-18 -0.0148214" quat="0 0 0 1" mesh="prt_hip_mount_disk_1" material="prt_hip_mount_disk_1_material" />
+      <geom type="mesh" class="collision" pos="0.075 6.9388939e-18 -0.0148214" quat="0 0 0 1" mesh="prt_hip_mount_disk_1" material="prt_hip_mount_disk_1_material" />
+      <geom type="mesh" class="visual" pos="-0.075 6.9388939e-18 -0.0148214" quat="1 0 0 0" mesh="prt_hip_mount_disk_1" material="prt_hip_mount_disk_1_material" />
+      <geom type="mesh" class="collision" pos="-0.075 6.9388939e-18 -0.0148214" quat="1 0 0 0" mesh="prt_hip_mount_disk_1" material="prt_hip_mount_disk_1_material" />
+      <body name="thigh_segment_2h_v4_6" pos="-2.08166817e-17 6.9388939e-18 -0.05048562" quat="1 0 0 0" childclass="leg_o2r_qh93wj8m">
+        <joint name="00" type="ball" pos="1.04083409e-17 -3.46944695e-18 0.02524281" stiffness="128.031" damping="0.5" armature="0.01" />
+        <geom type="mesh" class="visual" pos="0 0 -0.00982138" quat="1 0 0 0" mesh="prt_segment1_diskr_1" material="prt_segment1_diskr_1_material" />
+        <geom type="mesh" class="collision" pos="0 0 -0.00982138" quat="1 0 0 0" mesh="prt_segment1_diskr_1" material="prt_segment1_diskr_1_material" />
+        <geom type="mesh" class="visual" pos="0 0 -0.00982138" quat="1 0 0 0" mesh="prt_segment1_diskl_1" material="prt_segment1_diskl_1_material" />
+        <geom type="mesh" class="collision" pos="0 0 -0.00982138" quat="1 0 0 0" mesh="prt_segment1_diskl_1" material="prt_segment1_diskl_1_material" />
+        <body name="thigh_segment_2h_v4_5" pos="0 0 -0.04464286" quat="1 0 0 0" childclass="leg_o2r_qh93wj8m">
+          <joint name="01" type="ball" pos="0 0 0.02232143" stiffness="128.031" damping="0.5" armature="0.01" />
+          <geom type="mesh" class="visual" pos="0 0 -0.00982152" quat="1 0 0 0" mesh="prt_segment1_diskr_1" material="prt_segment1_diskr_1_material" />
+          <geom type="mesh" class="collision" pos="0 0 -0.00982152" quat="1 0 0 0" mesh="prt_segment1_diskr_1" material="prt_segment1_diskr_1_material" />
+          <geom type="mesh" class="visual" pos="0 0 -0.00982152" quat="1 0 0 0" mesh="prt_segment1_diskl_1" material="prt_segment1_diskl_1_material" />
+          <geom type="mesh" class="collision" pos="0 0 -0.00982152" quat="1 0 0 0" mesh="prt_segment1_diskl_1" material="prt_segment1_diskl_1_material" />
+          <body name="thigh_segment_2h_v4_4" pos="0 0 -0.04464286" quat="1 0 0 0" childclass="leg_o2r_qh93wj8m">
+            <joint name="02" type="ball" pos="0 0 0.02232143" stiffness="128.031" damping="0.5" armature="0.01" />
+            <geom type="mesh" class="visual" pos="0 0 -0.00982166" quat="1 0 0 0" mesh="prt_segment1_diskr_1" material="prt_segment1_diskr_1_material" />
+            <geom type="mesh" class="collision" pos="0 0 -0.00982166" quat="1 0 0 0" mesh="prt_segment1_diskr_1" material="prt_segment1_diskr_1_material" />
+            <geom type="mesh" class="visual" pos="0 0 -0.00982166" quat="1 0 0 0" mesh="prt_segment1_diskl_1" material="prt_segment1_diskl_1_material" />
+            <geom type="mesh" class="collision" pos="0 0 -0.00982166" quat="1 0 0 0" mesh="prt_segment1_diskl_1" material="prt_segment1_diskl_1_material" />
+            <body name="thigh_segment_2h_v4_3" pos="0 0 -0.04464286" quat="1 0 0 0" childclass="leg_o2r_qh93wj8m">
+              <joint name="03" type="ball" pos="0 0 0.02232143" stiffness="128.031" damping="0.5" armature="0.01" />
+              <geom type="mesh" class="visual" pos="0 0 -0.0098218" quat="1 0 0 0" mesh="prt_segment1_diskr_1" material="prt_segment1_diskr_1_material" />
+              <geom type="mesh" class="collision" pos="0 0 -0.0098218" quat="1 0 0 0" mesh="prt_segment1_diskr_1" material="prt_segment1_diskr_1_material" />
+              <geom type="mesh" class="visual" pos="0 0 -0.0098218" quat="1 0 0 0" mesh="prt_segment1_diskl_1" material="prt_segment1_diskl_1_material" />
+              <geom type="mesh" class="collision" pos="0 0 -0.0098218" quat="1 0 0 0" mesh="prt_segment1_diskl_1" material="prt_segment1_diskl_1_material" />
+              <body name="thigh_segment_2h_v4_2" pos="0 0 -0.04464286" quat="1 0 0 0" childclass="leg_o2r_qh93wj8m">
+                <joint name="04" type="ball" pos="0 0 0.02232143" stiffness="128.031" damping="0.5" armature="0.01" />
+                <geom type="mesh" class="visual" pos="0 0 -0.00982094" quat="1 0 0 0" mesh="prt_segment1_diskr_1" material="prt_segment1_diskr_1_material" />
+                <geom type="mesh" class="collision" pos="0 0 -0.00982094" quat="1 0 0 0" mesh="prt_segment1_diskr_1" material="prt_segment1_diskr_1_material" />
+                <geom type="mesh" class="visual" pos="0 0 -0.00982094" quat="1 0 0 0" mesh="prt_segment1_diskl_1" material="prt_segment1_diskl_1_material" />
+                <geom type="mesh" class="collision" pos="0 0 -0.00982094" quat="1 0 0 0" mesh="prt_segment1_diskl_1" material="prt_segment1_diskl_1_material" />
+                <body name="thigh_segment_2h_v4" pos="0 0 -0.04464286" quat="1 0 0 0" childclass="leg_o2r_qh93wj8m">
+                  <joint name="05" type="ball" pos="0 0 0.02232143" stiffness="128.031" damping="0.5" armature="0.01" />
+                  <geom type="mesh" class="visual" pos="0 0 -0.00982108" quat="1 0 0 0" mesh="prt_segment1_diskr_1" material="prt_segment1_diskr_1_material" />
+                  <geom type="mesh" class="collision" pos="0 0 -0.00982108" quat="1 0 0 0" mesh="prt_segment1_diskr_1" material="prt_segment1_diskr_1_material" />
+                  <geom type="mesh" class="visual" pos="0 0 -0.00982108" quat="1 0 0 0" mesh="prt_segment1_diskl_1" material="prt_segment1_diskl_1_material" />
+                  <geom type="mesh" class="collision" pos="0 0 -0.00982108" quat="1 0 0 0" mesh="prt_segment1_diskl_1" material="prt_segment1_diskl_1_material" />
+                  <body name="shin_v4" pos="0 0 -0.04464286" quat="1 0 0 0" childclass="leg_o2r_qh93wj8m">
+                    <joint name="06" type="ball" pos="0 0 0.02232143" stiffness="128.031" damping="0.5" armature="0.01" />
+                    <geom type="mesh" class="visual" pos="0 0 0.01982178" quat="1 0 0 0" mesh="prt_segment2_diskr_1" material="prt_segment2_diskr_1_material" />
+                    <geom type="mesh" class="collision" pos="0 0 0.01982178" quat="1 0 0 0" mesh="prt_segment2_diskr_1" material="prt_segment2_diskr_1_material" />
+                    <geom type="mesh" class="visual" pos="0 0 0.01982178" quat="1 0 0 0" mesh="prt_segment2_diskl_1" material="prt_segment2_diskl_1_material" />
+                    <geom type="mesh" class="collision" pos="0 0 0.01982178" quat="1 0 0 0" mesh="prt_segment2_diskl_1" material="prt_segment2_diskl_1_material" />
+                    <body name="shin_v4_2" pos="0 0 -0.04464286" quat="1 0 0 0" childclass="leg_o2r_qh93wj8m">
+                      <joint name="07" type="ball" pos="0 0 0.02232143" stiffness="128.031" damping="0.5" armature="0.01" />
+                      <geom type="mesh" class="visual" pos="0 0 0.01982164" quat="1 0 0 0" mesh="prt_segment2_diskr_1" material="prt_segment2_diskr_1_material" />
+                      <geom type="mesh" class="collision" pos="0 0 0.01982164" quat="1 0 0 0" mesh="prt_segment2_diskr_1" material="prt_segment2_diskr_1_material" />
+                      <geom type="mesh" class="visual" pos="0 0 0.01982164" quat="1 0 0 0" mesh="prt_segment2_diskl_1" material="prt_segment2_diskl_1_material" />
+                      <geom type="mesh" class="collision" pos="0 0 0.01982164" quat="1 0 0 0" mesh="prt_segment2_diskl_1" material="prt_segment2_diskl_1_material" />
+                      <body name="shin_v4_3" pos="0 0 -0.04464286" quat="1 0 0 0" childclass="leg_o2r_qh93wj8m">
+                        <joint name="08" type="ball" pos="0 0 0.02232143" stiffness="128.031" damping="0.5" armature="0.01" />
+                        <geom type="mesh" class="visual" pos="0 0 0.0198215" quat="1 0 0 0" mesh="prt_segment2_diskr_1" material="prt_segment2_diskr_1_material" />
+                        <geom type="mesh" class="collision" pos="0 0 0.0198215" quat="1 0 0 0" mesh="prt_segment2_diskr_1" material="prt_segment2_diskr_1_material" />
+                        <geom type="mesh" class="visual" pos="0 0 0.0198215" quat="1 0 0 0" mesh="prt_segment2_diskl_1" material="prt_segment2_diskl_1_material" />
+                        <geom type="mesh" class="collision" pos="0 0 0.0198215" quat="1 0 0 0" mesh="prt_segment2_diskl_1" material="prt_segment2_diskl_1_material" />
+                        <body name="shin_v4_4" pos="0 0 -0.04464286" quat="1 0 0 0" childclass="leg_o2r_qh93wj8m">
+                          <joint name="09" type="ball" pos="0 0 0.02232143" stiffness="128.031" damping="0.5" armature="0.01" />
+                          <geom type="mesh" class="visual" pos="0 0 0.01982136" quat="1 0 0 0" mesh="prt_segment2_diskr_1" material="prt_segment2_diskr_1_material" />
+                          <geom type="mesh" class="collision" pos="0 0 0.01982136" quat="1 0 0 0" mesh="prt_segment2_diskr_1" material="prt_segment2_diskr_1_material" />
+                          <geom type="mesh" class="visual" pos="0 0 0.01982136" quat="1 0 0 0" mesh="prt_segment2_diskl_1" material="prt_segment2_diskl_1_material" />
+                          <geom type="mesh" class="collision" pos="0 0 0.01982136" quat="1 0 0 0" mesh="prt_segment2_diskl_1" material="prt_segment2_diskl_1_material" />
+                          <body name="shin_v4_5" pos="0 0 -0.04464286" quat="1 0 0 0" childclass="leg_o2r_qh93wj8m">
+                            <joint name="10" type="ball" pos="0 0 0.02232143" stiffness="128.031" damping="0.5" armature="0.01" />
+                            <geom type="mesh" class="visual" pos="0 0 0.01982122" quat="1 0 0 0" mesh="prt_segment2_diskr_1" material="prt_segment2_diskr_1_material" />
+                            <geom type="mesh" class="collision" pos="0 0 0.01982122" quat="1 0 0 0" mesh="prt_segment2_diskr_1" material="prt_segment2_diskr_1_material" />
+                            <geom type="mesh" class="visual" pos="0 0 0.01982122" quat="1 0 0 0" mesh="prt_segment2_diskl_1" material="prt_segment2_diskl_1_material" />
+                            <geom type="mesh" class="collision" pos="0 0 0.01982122" quat="1 0 0 0" mesh="prt_segment2_diskl_1" material="prt_segment2_diskl_1_material" />
+                            <body name="shin_v4_6" pos="0 0 -0.04464286" quat="1 0 0 0" childclass="leg_o2r_qh93wj8m">
+                              <joint name="11" type="ball" pos="0 0 0.02232143" stiffness="128.031" damping="0.5" armature="0.01" />
+                              <geom type="mesh" class="visual" pos="0 0 0.01982108" quat="1 0 0 0" mesh="prt_segment2_diskr_1" material="prt_segment2_diskr_1_material" />
+                              <geom type="mesh" class="collision" pos="0 0 0.01982108" quat="1 0 0 0" mesh="prt_segment2_diskr_1" material="prt_segment2_diskr_1_material" />
+                              <geom type="mesh" class="visual" pos="0 0 0.01982108" quat="1 0 0 0" mesh="prt_segment2_diskl_1" material="prt_segment2_diskl_1_material" />
+                              <geom type="mesh" class="collision" pos="0 0 0.01982108" quat="1 0 0 0" mesh="prt_segment2_diskl_1" material="prt_segment2_diskl_1_material" />
+                              <body name="asy_foot_adaptor" pos="0 0 -0.0519878266" quat="1 0 0 0" childclass="leg_o2r_qh93wj8m">
+                                <joint name="12" type="ball" pos="0 0 0.0259939133" stiffness="128.031" damping="0.5" armature="0.01" />
+                                <geom type="mesh" class="visual" pos="0.0601041 -0.0601041 0.0271659066" quat="0.92388 0 0 -0.382683" mesh="prt_foot_adaptor_disk_1" material="prt_foot_adaptor_disk_1_material" />
+                                <geom type="mesh" class="collision" pos="0.0601041 -0.0601041 0.0271659066" quat="0.92388 0 0 -0.382683" mesh="prt_foot_adaptor_disk_1" material="prt_foot_adaptor_disk_1_material" />
+                                <geom type="mesh" class="visual" pos="-0.0601041 0.0601041 0.0271659066" quat="0.382683 0 0 0.92388" mesh="prt_foot_adaptor_disk_1" material="prt_foot_adaptor_disk_1_material" />
+                                <geom type="mesh" class="collision" pos="-0.0601041 0.0601041 0.0271659066" quat="0.382683 0 0 0.92388" mesh="prt_foot_adaptor_disk_1" material="prt_foot_adaptor_disk_1_material" />
+                                <site name="tendon_inner_back_13" pos="-0.0197940133 0 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                                <site name="tendon_inner_left_13" pos="0 0.0197940133 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                                <site name="tendon_inner_front_13" pos="0.0197940133 0 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                                <site name="tendon_inner_right_13" pos="0 -0.0197940133 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                                <site name="tip" pos="0 0 -0.0174764605" size="0.004" rgba="0.1 0.9 0.1 1" />
+                              </body>
+                              <site name="tendon_inner_front_12" pos="0.0191 -6.78176651e-17 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                              <site name="tendon_inner_right_12" pos="-1.31035512e-16 -0.0191 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                              <site name="tendon_inner_left_12" pos="-2.33907539e-18 0.0191 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                              <site name="tendon_inner_back_12" pos="-0.0191 1.97722805e-16 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                            </body>
+                            <site name="tendon_inner_front_11" pos="0.0191 -6.78176651e-17 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                            <site name="tendon_inner_right_11" pos="-1.31035512e-16 -0.0191 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                            <site name="tendon_inner_left_11" pos="-2.33907539e-18 0.0191 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                            <site name="tendon_inner_back_11" pos="-0.0191 1.97722805e-16 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                          </body>
+                          <site name="tendon_inner_front_10" pos="0.0191 -6.78176651e-17 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                          <site name="tendon_inner_right_10" pos="-1.31035512e-16 -0.0191 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                          <site name="tendon_inner_left_10" pos="-2.33907539e-18 0.0191 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                          <site name="tendon_inner_back_10" pos="-0.0191 1.97722805e-16 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                        </body>
+                        <site name="tendon_inner_front_09" pos="0.0191 -6.78176651e-17 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                        <site name="tendon_inner_right_09" pos="-1.31035512e-16 -0.0191 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                        <site name="tendon_inner_left_09" pos="-2.33907539e-18 0.0191 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                        <site name="tendon_inner_back_09" pos="-0.0191 1.97722805e-16 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                      </body>
+                      <site name="tendon_inner_front_08" pos="0.0191 -6.78176651e-17 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                      <site name="tendon_inner_right_08" pos="-1.31035512e-16 -0.0191 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                      <site name="tendon_inner_left_08" pos="-2.33907539e-18 0.0191 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                      <site name="tendon_inner_back_08" pos="-0.0191 1.97722805e-16 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                    </body>
+                    <site name="tendon_inner_front_07" pos="0.0191 -6.78176651e-17 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                    <site name="tendon_inner_right_07" pos="-1.31035512e-16 -0.0191 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                    <site name="tendon_inner_left_07" pos="-2.33907539e-18 0.0191 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                    <site name="tendon_inner_back_07" pos="-0.0191 1.97722805e-16 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                  </body>
+                  <site name="tendon_inner_front_06" pos="0.0191 1.35362801e-15 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                  <site name="tendon_outer_front_06" pos="0.0291 1.35546498e-15 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+                  <site name="tendon_inner_right_06" pos="2.70491695e-15 -0.0191 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                  <site name="tendon_outer_right_06" pos="2.70736624e-15 -0.0291 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+                  <site name="tendon_inner_left_06" pos="-2.33907539e-18 0.0191 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                  <site name="tendon_outer_left_06" pos="-3.56372219e-18 0.0291 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+                  <site name="tendon_inner_back_06" pos="-0.0191 -1.35128894e-15 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                  <site name="tendon_outer_back_06" pos="-0.0291 -1.35190126e-15 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+                </body>
+                <site name="tendon_inner_front_05" pos="0.0191 1.35362801e-15 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                <site name="tendon_outer_front_05" pos="0.0291 1.35546498e-15 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+                <site name="tendon_inner_right_05" pos="2.70491695e-15 -0.0191 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                <site name="tendon_outer_right_05" pos="2.70736624e-15 -0.0291 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+                <site name="tendon_inner_left_05" pos="-2.33907539e-18 0.0191 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                <site name="tendon_outer_left_05" pos="-3.56372219e-18 0.0291 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+                <site name="tendon_inner_back_05" pos="-0.0191 -1.35128894e-15 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+                <site name="tendon_outer_back_05" pos="-0.0291 -1.35190126e-15 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+              </body>
+              <site name="tendon_inner_front_04" pos="0.0191 1.35362801e-15 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+              <site name="tendon_outer_front_04" pos="0.0291 1.35546498e-15 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+              <site name="tendon_inner_right_04" pos="2.70491695e-15 -0.0191 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+              <site name="tendon_outer_right_04" pos="2.70736624e-15 -0.0291 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+              <site name="tendon_inner_left_04" pos="-2.33907539e-18 0.0191 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+              <site name="tendon_outer_left_04" pos="-3.56372219e-18 0.0291 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+              <site name="tendon_inner_back_04" pos="-0.0191 -1.35128894e-15 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+              <site name="tendon_outer_back_04" pos="-0.0291 -1.35190126e-15 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+            </body>
+            <site name="tendon_inner_front_03" pos="0.0191 1.35362801e-15 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+            <site name="tendon_outer_front_03" pos="0.0291 1.35546498e-15 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+            <site name="tendon_inner_right_03" pos="2.70491695e-15 -0.0191 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+            <site name="tendon_outer_right_03" pos="2.70736624e-15 -0.0291 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+            <site name="tendon_inner_left_03" pos="-2.33907539e-18 0.0191 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+            <site name="tendon_outer_left_03" pos="-3.56372219e-18 0.0291 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+            <site name="tendon_inner_back_03" pos="-0.0191 -1.35128894e-15 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+            <site name="tendon_outer_back_03" pos="-0.0291 -1.35190126e-15 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+          </body>
+          <site name="tendon_inner_front_02" pos="0.0191 1.35362801e-15 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+          <site name="tendon_outer_front_02" pos="0.0291 1.35546498e-15 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+          <site name="tendon_inner_right_02" pos="2.70491695e-15 -0.0191 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+          <site name="tendon_outer_right_02" pos="2.70736624e-15 -0.0291 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+          <site name="tendon_inner_left_02" pos="-2.33907539e-18 0.0191 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+          <site name="tendon_outer_left_02" pos="-3.56372219e-18 0.0291 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+          <site name="tendon_inner_back_02" pos="-0.0191 -1.35128894e-15 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+          <site name="tendon_outer_back_02" pos="-0.0291 -1.35190126e-15 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+        </body>
+        <site name="tendon_inner_front_01" pos="0.0191 1.35362801e-15 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+        <site name="tendon_outer_front_01" pos="0.0291 1.35546498e-15 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+        <site name="tendon_inner_right_01" pos="2.70491695e-15 -0.0191 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+        <site name="tendon_outer_right_01" pos="2.70736624e-15 -0.0291 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+        <site name="tendon_inner_left_01" pos="-2.33907539e-18 0.0191 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+        <site name="tendon_outer_left_01" pos="-3.56372219e-18 0.0291 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+        <site name="tendon_inner_back_01" pos="-0.0191 -1.35128894e-15 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+        <site name="tendon_outer_back_01" pos="-0.0291 -1.35190126e-15 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+      </body>
+      <site name="tendon_outer_left_00" pos="-0.021509007 0.0206193645 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+      <site name="tendon_outer_back_00" pos="-0.021509007 -0.0206193645 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+      <site name="tendon_inner_back_00" pos="-0.0141230358 -0.0138778937 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+      <site name="tendon_inner_left_00" pos="-0.0141230358 0.0138778937 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+      <site name="tendon_outer_right_00" pos="0.021509007 -0.0206193645 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+      <site name="tendon_outer_front_00" pos="0.021509007 0.0206193645 0" size="0.0015" rgba="0.1 0.4 0.9 1" />
+      <site name="tendon_inner_front_00" pos="0.0141230358 0.0138778937 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+      <site name="tendon_inner_right_00" pos="0.0141230358 -0.0138778937 0" size="0.0015" rgba="0.9 0.1 0.1 1" />
+    </body>
+  </worldbody>
+  <asset>
+    <mesh file="prt_segment2_diskl_1.stl" />
+    <mesh file="prt_foot_adaptor_disk_1.stl" />
+    <mesh file="prt_segment2_diskr_1.stl" />
+    <mesh file="prt_segment1_diskr_1.stl" />
+    <mesh file="prt_segment1_diskl_1.stl" />
+    <mesh file="prt_hip_mount_disk_1.stl" />
+    <material name="prt_segment2_diskr_1_material" rgba="0.792157 0.819608 0.933333 1" />
+    <material name="prt_segment2_diskl_1_material" rgba="0.792157 0.819608 0.933333 1" />
+    <material name="prt_segment1_diskr_1_material" rgba="0.792157 0.819608 0.933333 1" />
+    <material name="prt_segment1_diskl_1_material" rgba="0.792157 0.819608 0.933333 1" />
+    <material name="prt_hip_mount_disk_1_material" rgba="0.792157 0.819608 0.933333 1" />
+    <material name="prt_foot_adaptor_disk_1_material" rgba="0.792157 0.819608 0.933333 1" />
+  </asset>
+  <actuator />
+  <equality />
+  <tendon>
+    <spatial name="tendon_inner_front" width="0.001">
+      <site site="tendon_inner_front_00" />
+      <site site="tendon_inner_front_01" />
+      <site site="tendon_inner_front_02" />
+      <site site="tendon_inner_front_03" />
+      <site site="tendon_inner_front_04" />
+      <site site="tendon_inner_front_05" />
+      <site site="tendon_inner_front_06" />
+      <site site="tendon_inner_front_07" />
+      <site site="tendon_inner_front_08" />
+      <site site="tendon_inner_front_09" />
+      <site site="tendon_inner_front_10" />
+      <site site="tendon_inner_front_11" />
+      <site site="tendon_inner_front_12" />
+      <site site="tendon_inner_front_13" />
+    </spatial>
+    <spatial name="tendon_inner_left" width="0.001">
+      <site site="tendon_inner_left_00" />
+      <site site="tendon_inner_left_01" />
+      <site site="tendon_inner_left_02" />
+      <site site="tendon_inner_left_03" />
+      <site site="tendon_inner_left_04" />
+      <site site="tendon_inner_left_05" />
+      <site site="tendon_inner_left_06" />
+      <site site="tendon_inner_left_07" />
+      <site site="tendon_inner_left_08" />
+      <site site="tendon_inner_left_09" />
+      <site site="tendon_inner_left_10" />
+      <site site="tendon_inner_left_11" />
+      <site site="tendon_inner_left_12" />
+      <site site="tendon_inner_left_13" />
+    </spatial>
+    <spatial name="tendon_inner_back" width="0.001">
+      <site site="tendon_inner_back_00" />
+      <site site="tendon_inner_back_01" />
+      <site site="tendon_inner_back_02" />
+      <site site="tendon_inner_back_03" />
+      <site site="tendon_inner_back_04" />
+      <site site="tendon_inner_back_05" />
+      <site site="tendon_inner_back_06" />
+      <site site="tendon_inner_back_07" />
+      <site site="tendon_inner_back_08" />
+      <site site="tendon_inner_back_09" />
+      <site site="tendon_inner_back_10" />
+      <site site="tendon_inner_back_11" />
+      <site site="tendon_inner_back_12" />
+      <site site="tendon_inner_back_13" />
+    </spatial>
+    <spatial name="tendon_inner_right" width="0.001">
+      <site site="tendon_inner_right_00" />
+      <site site="tendon_inner_right_01" />
+      <site site="tendon_inner_right_02" />
+      <site site="tendon_inner_right_03" />
+      <site site="tendon_inner_right_04" />
+      <site site="tendon_inner_right_05" />
+      <site site="tendon_inner_right_06" />
+      <site site="tendon_inner_right_07" />
+      <site site="tendon_inner_right_08" />
+      <site site="tendon_inner_right_09" />
+      <site site="tendon_inner_right_10" />
+      <site site="tendon_inner_right_11" />
+      <site site="tendon_inner_right_12" />
+      <site site="tendon_inner_right_13" />
+    </spatial>
+    <spatial name="tendon_outer_front" width="0.001">
+      <site site="tendon_outer_front_00" />
+      <site site="tendon_outer_front_01" />
+      <site site="tendon_outer_front_02" />
+      <site site="tendon_outer_front_03" />
+      <site site="tendon_outer_front_04" />
+      <site site="tendon_outer_front_05" />
+      <site site="tendon_outer_front_06" />
+    </spatial>
+    <spatial name="tendon_outer_left" width="0.001">
+      <site site="tendon_outer_left_00" />
+      <site site="tendon_outer_left_01" />
+      <site site="tendon_outer_left_02" />
+      <site site="tendon_outer_left_03" />
+      <site site="tendon_outer_left_04" />
+      <site site="tendon_outer_left_05" />
+      <site site="tendon_outer_left_06" />
+    </spatial>
+    <spatial name="tendon_outer_back" width="0.001">
+      <site site="tendon_outer_back_00" />
+      <site site="tendon_outer_back_01" />
+      <site site="tendon_outer_back_02" />
+      <site site="tendon_outer_back_03" />
+      <site site="tendon_outer_back_04" />
+      <site site="tendon_outer_back_05" />
+      <site site="tendon_outer_back_06" />
+    </spatial>
+    <spatial name="tendon_outer_right" width="0.001">
+      <site site="tendon_outer_right_00" />
+      <site site="tendon_outer_right_01" />
+      <site site="tendon_outer_right_02" />
+      <site site="tendon_outer_right_03" />
+      <site site="tendon_outer_right_04" />
+      <site site="tendon_outer_right_05" />
+      <site site="tendon_outer_right_06" />
+    </spatial>
+  </tendon>
+  <actuator>
+    <position name="servo_tendon_inner_front" tendon="tendon_inner_front" kp="8000" kv="80" ctrlrange="0.564242 0.595658" forcerange="-200 0" />
+    <position name="servo_tendon_inner_left" tendon="tendon_inner_left" kp="8000" kv="80" ctrlrange="0.564331 0.595747" forcerange="-200 0" />
+    <position name="servo_tendon_inner_back" tendon="tendon_inner_back" kp="8000" kv="80" ctrlrange="0.564242 0.595658" forcerange="-200 0" />
+    <position name="servo_tendon_inner_right" tendon="tendon_inner_right" kp="8000" kv="80" ctrlrange="0.564331 0.595747" forcerange="-200 0" />
+    <position name="servo_tendon_outer_front" tendon="tendon_outer_front" kp="8000" kv="80" ctrlrange="0.246858 0.278274" forcerange="-200 0" />
+    <position name="servo_tendon_outer_left" tendon="tendon_outer_left" kp="8000" kv="80" ctrlrange="0.247326 0.278742" forcerange="-200 0" />
+    <position name="servo_tendon_outer_back" tendon="tendon_outer_back" kp="8000" kv="80" ctrlrange="0.246858 0.278274" forcerange="-200 0" />
+    <position name="servo_tendon_outer_right" tendon="tendon_outer_right" kp="8000" kv="80" ctrlrange="0.247326 0.278742" forcerange="-200 0" />
+  </actuator>
+</mujoco>
