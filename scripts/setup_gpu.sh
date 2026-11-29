@@ -26,7 +26,7 @@ python3 -m venv "$HOME/.venvs/gradus-mjx"
 pip install -q --upgrade pip
 # Versions as tested on the laptop (JAX 0.10 hangs running MJX; brax 0.13 matches JAX 0.6.2).
 pip install -q "jax[cuda12]==0.6.2" mujoco==3.14.0 mujoco-mjx==3.14.0 brax==0.13.0 flax==0.11.2 \
-    "numpy<2.3" tensordict==0.10.0 rsl-rl-lib==5.5.1 imageio pillow scipy \
+    "numpy<2.3" tensordict==0.10.0 rsl-rl-lib==5.5.1 imageio pillow scipy wandb \
     torch==2.8.0 --extra-index-url https://download.pytorch.org/whl/cpu
 
 python -c "import jax; d = jax.devices(); print('JAX devices:', d); assert d[0].platform == 'gpu', 'JAX is not using the GPU'"
@@ -35,4 +35,5 @@ PYTHONPATH=. python -m unittest tests.test_mjx_env
 echo "== ready. Train with e.g.:"
 echo "PYTHONPATH=. python -m single_leg_demo.train_mjx --run-name mjx_aligned --dr --rail-friction 3 \\"
 echo "    --cmd-min 0.05 --cmd-max 0.08 --cmd-period 3 --set cmd_period_jitter=0.333 \\"
-echo "    --set servo_layout=single_x --set leg_yaw_deg=45 --episode-steps 600 --num-envs 4096 --timesteps 200e6"
+echo "    --set servo_layout=single_x --set leg_yaw_deg=45 --episode-steps 600 --num-envs 4096 --timesteps 200e6 \\"
+echo "    --wandb single-leg        # needs WANDB_API_KEY set (team gradus-rl)"

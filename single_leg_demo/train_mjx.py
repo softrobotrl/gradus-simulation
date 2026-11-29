@@ -65,7 +65,8 @@ def main() -> None:
     p.add_argument("--cmd-max", type=float, default=None)
     p.add_argument("--cmd-period", type=float, default=None)
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--wandb", default="", metavar="PROJECT", help="also log to Weights & Biases")
+    p.add_argument("--wandb", default="", metavar="PROJECT", help="also log to Weights & Biases, e.g. single-leg")
+    p.add_argument("--wandb-entity", default="gradus-rl", help="W&B team or user (default: the team)")
     args = p.parse_args()
 
     from brax.training.agents.ppo import networks as ppo_networks
@@ -99,7 +100,7 @@ def main() -> None:
     logger = None
     if args.wandb:
         import wandb
-        logger = wandb.init(project=args.wandb, name=args.run_name,
+        logger = wandb.init(project=args.wandb, entity=args.wandb_entity, name=args.run_name,
                             config={"environment": asdict(cfg), "training": train_cfg})
 
     start = time.time()
