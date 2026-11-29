@@ -138,6 +138,9 @@ def main() -> None:
     p.add_argument("--dr-ramp", type=int, default=300,
                    help="iterations to widen randomization from nominal to full (0 = full at once)")
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--wandb", default="", metavar="PROJECT",
+                   help="also log to Weights & Biases (needs `wandb login`), e.g. --wandb single-leg")
+    p.add_argument("--wandb-entity", default="gradus-rl", help="W&B team or user (default: the team)")
     p.add_argument("--device", type=str, default="cuda" if torch.cuda.is_available() else "cpu")
     args = p.parse_args()
 
@@ -185,6 +188,20 @@ def main() -> None:
           f"({cfg.obs_mode}) critic_obs={env.num_critic_obs} dr={cfg.dr_enabled} "
           f"threads={env.num_threads} device={args.device}")
 
+    if args.wandb:
+        # rsl-rl's W&B writer logs to TensorBoard and W&B; it reads the team
+        # from WANDB_USERNAME.  Start the run here so it records our settings.
+        import os
+        import wandb
+        os.environ["WANDB_USERNAME"] = args.wandb_entity
+        wandb.init(project=args.wandb, entity=args.wandb_entity, name=name, config=settings,
+                   dir=str(run_dir))
+        train_cfg["logger"] = {"class_name": "WandbLogWriter", "project_name": args.wandb}
+
+        class _Cfg(dict):        # rsl-rl's W&B writer calls env.cfg.to_dict()
+            def to_dict(self):
+                return dict(self)
+        env.cfg = _Cfg(env.cfg)
     runner = OnPolicyRunner(env, train_cfg, str(run_dir), device=args.device)
     if args.resume:
         runner.load(str(args.resume), map_location=args.device)
