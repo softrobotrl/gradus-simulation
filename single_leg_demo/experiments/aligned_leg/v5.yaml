@@ -1,0 +1,19 @@
+description: Aligned-cable leg (single_x), no IMU, 13.5 mm spool, reward v5, full randomization, 3 N rail
+env:
+  servo_layout: single_x      # holes on the rail axis; one cable per servo, sideways cables unused
+  leg_yaw_deg: 45             # turns the CAD's diagonal holes onto the rail axis
+  reward_preset: v5
+  dr_enabled: true
+  rail_friction: 3.0
+  cmd_min: 0.05
+  cmd_max: 0.08
+  obs_cmd_scale: 0.08
+  cmd_period: 3.0
+  cmd_period_jitter: 0.333    # passes of 2-4 s
+  episode_steps: 600
+train_cpu:
+  num_envs: 64
+  iterations: 1500
+train_mjx:
+  num_envs: 4096
+  timesteps: 2.0e8

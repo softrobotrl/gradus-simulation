@@ -1,0 +1,6 @@
+description: 2 M-step check that training starts and logs (not a result; for testing a new machine)
+base: aligned_leg/v5
+train_cpu:
+  iterations: 5
+train_mjx:
+  timesteps: 2.0e6
