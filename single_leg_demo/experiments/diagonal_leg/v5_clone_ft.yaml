@@ -1,0 +1,10 @@
+description: Diagonal leg, no IMU, 13.5 mm spool - clone of the forward/back scripted gait fine-tuned with v5 and a strong KL anchor (the setup that walked before)
+base: diagonal_leg/v5
+train_cpu:
+  resume: logs/single_leg_demo/hw3_clone_noimu/model_0.pt   # made by: clone.py collect + fit (see logs/reward_v2_study/hw3/run.sh)
+  kl_clone: 1.0
+  kl_half_life: 300
+  kl_floor: 0.3
+  actor_freeze: 30
+  warmup: 0
+  iterations: 500
