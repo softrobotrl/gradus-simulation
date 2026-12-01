@@ -21,7 +21,7 @@ Drawn once per episode. ×1.0 = current value.
 | **rail** | carriage friction | 0.2 N | ×0.5 – 2.0 |
 | | carriage damping | 0.6 | ×0.5 – 2.0 |
 | | carriage mass | 2.0 kg | ×0.8 – 1.2 |
-| | rail (hip) height | 2 mm below straight leg | −8 mm to +0.5 mm |
+| | rail (hip) height | 2 mm below straight leg | −3 mm to +0.5 mm |
 | **leg** | segment masses | from CAD | ×0.9 – 1.1 each |
 | | backbone stiffness | 128 | ×0.8 – 1.2 |
 | | joint damping | 0.5 | ×0.7 – 1.5 |
@@ -39,9 +39,13 @@ Drawn once per episode. ×1.0 = current value.
 The rig's real values are not measured, so the ranges are deliberately wide to make the policy
 robust rather than to match the hardware. They live in `RigConfig`.
 
-**Rail height** covers build and assembly error. The range is lopsided on purpose: at +2 mm or
-more the straight leg no longer reaches the floor and the leg can barely move the carriage (no
-policy can fix that, so check it on the real rig); down to −10 mm the leg still drives the rail.
+**Rail height** covers build and assembly error. At +2 mm or more the straight leg no longer
+reaches the floor and the leg can barely move the carriage (no policy can fix that, so check it
+on the real rig). Lower rails press the foot into the floor: with the 4-servo leg the clone of
+the scripted walk stops lifting its foot below about −2 mm and drags (0.015 m/s at −8 to −6 mm,
+0.052 m/s at −1 to +0.5 mm; 512 randomized passes, 2026-11-29). The range was −8 to +0.5 mm
+until then; it is now −3 to +0.5 mm, close to the workable window. Set the rail on the real rig
+to within about 1 mm of nominal.
 
 Sensor noise values (policy input only):
 

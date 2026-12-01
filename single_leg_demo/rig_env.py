@@ -245,10 +245,13 @@ class RigConfig:
     dr_rail_friction: tuple = (0.5, 2.0)     # × carriage frictionloss
     dr_rail_damping: tuple = (0.5, 2.0)      # × carriage damping
     dr_carriage_mass: tuple = (0.8, 1.2)     # × carriage mass
-    # Rail (hip) height offset in m, for build/assembly error.  Lopsided on
-    # purpose: above about +1 mm the straight leg no longer reaches the floor
-    # (unworkable for any policy); down to -10 mm the leg still drives the rail.
-    dr_rail_height: tuple = (-0.008, 0.0005)
+    # Rail (hip) height offset in m, for build/assembly error.  Above about
+    # +1 mm the straight leg no longer reaches the floor (unworkable for any
+    # policy).  With the 4-servo leg the foot stops lifting below about -2 mm
+    # and drags (0 lifts per pass at -4 mm), so the range stays near the
+    # workable window; set the rail on the real rig to within about 1 mm.
+    # (Was -8 to +0.5 mm until 2026-11-29.)
+    dr_rail_height: tuple = (-0.003, 0.0005)
     dr_segment_mass: tuple = (0.9, 1.1)      # × each leg body's mass
     dr_stiffness: tuple = (0.8, 1.2)         # × backbone (ball joint) stiffness
     dr_joint_damping: tuple = (0.7, 1.5)     # × ball joint damping
