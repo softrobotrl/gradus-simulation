@@ -1,0 +1,5 @@
+description: simple_speed + idling cost 0.5 (speed over the last 0.5 s short of the target) - 4 terms (s2)
+base: diagonal_leg/simple_speed
+env:
+  idle_weight: 0.5
+  idle_tau: 0.5

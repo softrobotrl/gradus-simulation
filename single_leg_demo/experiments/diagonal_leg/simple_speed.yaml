@@ -1,0 +1,22 @@
+description: 3 terms - speed match (1 s average), smooth servos (rate 0.1), failure; every other v5 term off, no curriculum or cost cap (s1)
+base: diagonal_leg/clone_ft_fade
+env:
+  vel_weight: 1.0
+  rate_weight: 0.1
+  curriculum_k0: 1.0          # no cost curriculum
+  bound_costs: false          # no cost cap
+  vel_l2_weight: 0.0
+  progress_weight: 0.0
+  rail_weight: 0.0
+  foot_weight: 0.0
+  lat_weight: 0.0
+  effort_weight: 0.0
+  tension_weight: 0.0
+  action_l2_weight: 0.0
+  accel_weight: 0.0
+  shock_weight: 0.0
+  tension_limit_weight: 0.0
+  bend_limit_weight: 0.0
+  impact_weight: 0.0
+  slip_weight: 0.0
+  idle_weight: 0.0

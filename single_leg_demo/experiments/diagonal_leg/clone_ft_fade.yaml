@@ -1,0 +1,17 @@
+description: Diagonal leg, clone of the forward/back gait fine-tuned with v5, KL anchor fading to 0, 300 iterations (the baseline of the simple-reward study, 2026-11-29)
+base: diagonal_leg/v5
+env:
+  cmd_period: 2.0             # passes of 2 s +- 0.2 s and 8 s episodes, as the study ran
+  cmd_period_jitter: 0.2
+  episode_steps: 400
+  dr_rail_height: [-0.003, 0.0005]   # m; below about -2 mm the foot cannot lift (domain_randomization.md)
+train_cpu:
+  # made by: python -m single_leg_demo.clone collect --out logs/clone_hw4/data.npz --dr --rail-friction 3
+  #          python -m single_leg_demo.clone fit --out logs/single_leg_demo/clone_hw4 logs/clone_hw4/data.npz
+  resume: logs/single_leg_demo/clone_hw4/model_0.pt
+  kl_clone: 1.0
+  kl_half_life: 50
+  kl_floor: 0.0               # with floor 0.3 every reward stayed identical to the clone
+  actor_freeze: 30
+  warmup: 0
+  iterations: 300

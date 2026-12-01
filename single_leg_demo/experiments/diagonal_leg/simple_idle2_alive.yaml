@@ -1,0 +1,4 @@
+description: simple_idle2 + alive bonus 0.9 (standing still scores about +0.05/step) - 8 terms (s5c)
+base: diagonal_leg/simple_idle2
+env:
+  alive_weight: 0.9

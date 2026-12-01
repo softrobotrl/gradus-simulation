@@ -1,0 +1,5 @@
+description: simple_idle + tension limit 0.5 and foot impact 0.1 (hardware costs) - 6 terms (s3)
+base: diagonal_leg/simple_idle
+env:
+  tension_limit_weight: 0.5
+  impact_weight: 0.1

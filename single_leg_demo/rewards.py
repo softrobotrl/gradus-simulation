@@ -193,6 +193,24 @@ def slip(s: StepState, c: dict) -> float:
     return -min(s.slip / c["slip_scale"], c["slip_cap"])
 
 
+def clearance(s: StepState, c: dict) -> float:
+    """Foot clearance, 0..1: foot lift above 2 mm, full pay at 1.7 cm (capped).
+
+    Under randomized physics the gait mostly drags its foot (0-1 lifts per
+    pass); nothing else in the reward asks for a step.  Capped so high steps
+    earn nothing extra (foot_lift_limit still ends the episode at 12 cm).
+    """
+    lift = s.foot_z - FOOT_RADIUS
+    return float(np.clip((lift - 0.002) / 0.015, 0.0, 1.0))
+
+
+def alive(s: StepState, c: dict) -> float:
+    """1 every step the episode runs.  Keeps the step reward positive for a
+    robot that cannot keep up, so failing early (-failure_penalty, then nothing)
+    never beats carrying on."""
+    return 1.0
+
+
 @dataclass(frozen=True)
 class Term:
     name: str                              # logged as /r_<name>
@@ -224,6 +242,10 @@ TERMS: tuple[Term, ...] = (
     Term("slip", slip, "slip_weight", curriculum=True, bounded=True),
     # v5
     Term("idle", idle, "idle_weight"),
+    # s4
+    Term("clearance", clearance, "clearance_weight"),
+    # s5
+    Term("alive", alive, "alive_weight"),
 )
 
 
@@ -282,6 +304,8 @@ PRESETS: dict[str, dict] = {
     "v5": {"lat_free": 0.10, "foot_free": 0.03, "vel_avg_tau": 1.0, "vel_sigma": 0.03,
            "idle_weight": 1.0, "idle_tau": 0.5},
 }
+# The simple rewards tested on 2026-11-29 (s1-s5 in REWARD.md) are experiment
+# files, not presets: experiments/diagonal_leg/simple_*.yaml.
 DEFAULT_PRESET = "v5"
 
 

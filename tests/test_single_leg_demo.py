@@ -401,6 +401,35 @@ class RewardBehaviourTests(unittest.TestCase):
             s.cmd, s.v_idle = cmd, v
             self.assertAlmostEqual(rewards.idle(s, c), want, places=6)
 
+    def test_clearance_and_alive_terms(self):
+        # clearance: 0 up to 2 mm of foot lift, 1 from 1.7 cm (capped); alive: always 1.
+        from dataclasses import fields
+        from single_leg_demo import rewards
+        s = rewards.StepState(**{f.name: 0 for f in fields(rewards.StepState)})
+        for lift, want in ((-0.001, 0.0), (0.002, 0.0), (0.0095, 0.5), (0.017, 1.0), (0.05, 1.0)):
+            s.foot_z = rewards.FOOT_RADIUS + lift
+            self.assertAlmostEqual(rewards.clearance(s, {}), want, places=6)
+        self.assertEqual(rewards.alive(s, {}), 1.0)
+
+    def test_simple_reward_experiments(self):
+        # The simple-reward study (REWARD.md): each experiment resolves, and
+        # only the terms it names are on.
+        from single_leg_demo import experiments, rewards
+        on = {"simple_speed": {"vel", "rate"},
+              "simple_idle": {"vel", "rate", "idle"},
+              "simple_hw": {"vel", "rate", "idle", "tlim", "impact"},
+              "simple_clearance": {"vel", "rate", "idle", "tlim", "impact", "clearance"},
+              "simple_alive": {"vel", "rate", "idle", "tlim", "impact", "clearance", "alive"},
+              "simple_idle2": {"vel", "rate", "idle", "tlim", "impact", "clearance"},
+              "simple_idle2_alive": {"vel", "rate", "idle", "tlim", "impact", "clearance", "alive"}}
+        for name, terms in on.items():
+            cfg = RigConfig()
+            experiments.apply_env(cfg, experiments.load(f"diagonal_leg/{name}"))
+            got = {t.name for t in rewards.TERMS if getattr(cfg, t.weight) != 0}
+            self.assertEqual(got, terms, name)
+            self.assertEqual(cfg.curriculum_k0, 1.0, name)
+            self.assertFalse(cfg.bound_costs, name)
+
 
 if __name__ == "__main__":
     unittest.main()

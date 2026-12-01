@@ -1,0 +1,5 @@
+description: simple_clearance with the idling cost doubled (1.0) over a shorter window (0.3 s) - 7 terms (s5b)
+base: diagonal_leg/simple_clearance
+env:
+  idle_weight: 1.0
+  idle_tau: 0.3

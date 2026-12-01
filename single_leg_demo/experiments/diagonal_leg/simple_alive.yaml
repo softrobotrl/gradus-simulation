@@ -1,0 +1,4 @@
+description: simple_clearance + alive bonus 0.4 (standing still scores about +0.05/step, so failing never pays) - 8 terms (s5a)
+base: diagonal_leg/simple_clearance
+env:
+  alive_weight: 0.4

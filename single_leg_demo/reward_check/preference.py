@@ -3,6 +3,7 @@
     python -m single_leg_demo.reward_check.preference                    # the default reward (v5)
     python -m single_leg_demo.reward_check.preference --set accel_weight=1.0
     python -m single_leg_demo.reward_check.preference --compare v1 v4
+    python -m single_leg_demo.reward_check.preference --compare v5 diagonal_leg/simple_idle
 
 Five behaviours run on the same physics: the scripted walk (reward_check.gait),
 the same walk jumping between keyframes (jerky), the walk plus action noise
@@ -46,7 +47,17 @@ def make_config(preset: str, overrides: list[str], rail: float, cmd: float, peri
                   num_envs=1, num_threads=1, episode_steps=steps, cmd_min=cmd, cmd_max=cmd,
                   cmd_period=period, cmd_period_jitter=0.0, cmd_resample=False,
                   reset_noise=0.0, rail_friction=rail, obs_cmd_scale=max(0.08, cmd))
-    rewards.apply_preset(c, preset)
+    if "/" in preset:
+        # an experiment (e.g. diagonal_leg/simple_idle): its preset, then only its
+        # reward settings; the leg, physics and command stay the test's own
+        from single_leg_demo import experiments
+        env = dict(experiments.load(preset)["env"])
+        rewards.apply_preset(c, env.pop("reward_preset", rewards.DEFAULT_PRESET))
+        for key, value in env.items():
+            if key in rewards.REWARD_FIELDS:
+                setattr(c, key, type(getattr(c, key))(value))
+    else:
+        rewards.apply_preset(c, preset)
     c.curriculum_k0 = 1.0            # costs at full strength
     rewards.apply_overrides(c, overrides)
     return c
@@ -124,9 +135,11 @@ def verdict(res: dict) -> tuple[str, str]:
 
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--reward", default=rewards.DEFAULT_PRESET, choices=sorted(rewards.PRESETS))
-    p.add_argument("--compare", nargs="+", choices=sorted(rewards.PRESETS),
-                   help="score several presets side by side (--set applies to each)")
+    p.add_argument("--reward", default=rewards.DEFAULT_PRESET,
+                   help=f"a preset ({', '.join(sorted(rewards.PRESETS))}) or an experiment name "
+                        "(e.g. diagonal_leg/simple_idle; only its reward settings are used)")
+    p.add_argument("--compare", nargs="+",
+                   help="score several presets or experiments side by side (--set applies to each)")
     p.add_argument("--set", action="append", default=[], metavar="FIELD=VALUE",
                    help="any RigConfig field, as in train.py (repeatable)")
     p.add_argument("--rail-friction", type=float, default=3.0, help="N (rig.xml: 0.2)")

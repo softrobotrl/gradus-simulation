@@ -219,6 +219,12 @@ class RigConfig:
     # long pauses cost even when the 1 s average is close.  0 = off (v1-v4).
     idle_weight: float = 0.0
     idle_tau: float = 0.5
+    # Reward s4: foot clearance.  Pays for lifting the foot 0.2-1.7 cm off the
+    # floor (capped), so dragging the foot scores less than stepping.  0 = off.
+    clearance_weight: float = 0.0
+    # Reward s5: constant reward per step while the episode runs, so penalties
+    # can never make ending the episode early (failing) pay.  0 = off.
+    alive_weight: float = 0.0
     # Rail (carriage) dry friction in N; < 0 keeps the value in rig.xml (0.2 N).
     rail_friction: float = -1.0
 

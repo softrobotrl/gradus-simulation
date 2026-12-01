@@ -1,0 +1,4 @@
+description: simple_hw + foot clearance 0.2 (pays for lifting the foot 0.2-1.7 cm) - 7 terms (s4)
+base: diagonal_leg/simple_hw
+env:
+  clearance_weight: 0.2
