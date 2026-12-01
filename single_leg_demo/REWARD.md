@@ -1,174 +1,172 @@
-# Changing the reward
+# Reward: single-leg rig
 
-For anyone, person or coding agent, who changes or adds reward terms for the
-single-leg rig.  Read this before editing; it takes five minutes.
+For anyone, person or coding agent, who changes the reward. Code: [rewards.py](rewards.py).
 
-## How the reward is built
+## The task
 
-Every control step (20 ms), for each env:
+Move the carriage along the rail at a **target speed** (set by the training script, ±0.05–0.08 m/s,
+reversing every 2–3 s in training depending on the experiment; the scoring tools use 4 s passes). There is no
+target position.
+
+## Formula
+
+Every control step (20 ms), per robot:
 
 ```
-reward = Σ over terms  weight × k × term(state)
-         (bounded costs capped so the step stays ≥ 0)
-         − failure_penalty   if the episode failed
+reward = Σ  weight × k × term(state)      k = cost curriculum, only on terms marked *
+         (costs marked * capped so the step stays ≥ 0, if bound_costs)
+         − failure_penalty                if the episode failed (and it ends)
 ```
 
-- **term(state)** is a small function in [rewards.py](rewards.py) that returns a
-  raw value: positive for something good, negative for a cost.  `state` holds
-  everything a term may read (carriage speed, foot height, tensions, actions...).
-- **weight** is a field of `RigConfig` ([rig_env.py](rig_env.py)), so every run's
-  `config.json` records it.
-- **k** is the cost curriculum: it multiplies the smoothness and damage costs,
-  rising from 0.05 to about 0.86 over 1000 iterations, so the policy learns to
-  move before it learns to move gently.
-- **Bounded costs** (`bound_costs`): the smoothness and damage costs may pull a
-  step down to 0 but not below, so failing early never pays better than surviving.
+- `term(state)` is a function in [rewards.py](rewards.py): positive = good, negative = cost.
+- `weight` is a `RigConfig` field ([rig_env.py](rig_env.py)), recorded in every run's `config.json`.
+- The reward runs only in simulation, so it may use what no sensor measures (true carriage speed, foot force).
+- Speeds are averaged: `v_1s` over ~1 s (`vel_avg_tau`), `v_0.5s` over `idle_tau`. One leg moves the
+  carriage in pulses (push, glide, swing), so the instantaneous speed is meaningless for one stride.
 
-The reward runs only in training, so it may use simulator-only quantities (true
-carriage speed, foot contact force) that the real robot cannot measure.
+## Terms and weights
 
-**Presets** `v1` to `v5` are named sets of weights (`PRESETS` in rewards.py),
-chosen with `train.py --reward`.  The default is `v5`.
+`—` = off. `× k` = scaled by the cost curriculum. v5 is the default preset. s1–s5 are the simple
+rewards tested on 2026-11-29, as experiment files in [experiments/diagonal_leg/](experiments/diagonal_leg/):
 
-## The current reward (v4)
-
-| Term | Rewards or penalises | Weight field | v4 value |
+| Short name | Experiment | Short name | Experiment |
 |---|---|---|---|
-| `vel` | speed tracking, 0..1 bell curve of (scored speed − command), width `vel_sigma` 0.03 m/s | `vel_weight` | 2.0 |
-| `vel_l2` | squared speed error (keeps a gradient far from the target) | `vel_l2_weight` | 0.02 |
-| `prog` | moving in the commanded direction (speed ÷ command, 0..1.5) | `progress_weight` | 0.5 |
-| `rail` | getting within 30 % of a rail end | `rail_weight` | 0.5 |
-| `foot` | foot lift beyond `foot_free` 3 cm | `foot_weight` | 0.3 |
-| `lat` | foot sideways beyond `lat_free` 10 cm | `lat_weight` | 0.5 |
-| `effort` | squared tendon pull | `effort_weight` | 0.02 |
-| `ten` | tendon tension | `tension_weight` | 0.001 |
-| `action_l2` | raw action size (stops bang-bang saturation) | `action_l2_weight` | 0.005 |
-| `rate` * | action change per step | `rate_weight` | 0.5 |
-| `accel` * | jerk: sudden reversals of the servo targets | `accel_weight` | 2.5 |
-| `shock` * | sudden tension jumps | `shock_weight` | 0.8 |
-| `tlim` * | cables above 70 % of max tension | `tension_limit_weight` | 1.0 |
-| `blim` * | joints above 80 % of the bend limit | `bend_limit_weight` | 1.0 |
-| `impact` * | foot force above 2× the standing load | `impact_weight` | 0.5 |
-| `slip` * | foot sliding while planted | `slip_weight` | 0.2 |
+| v5 | `diagonal_leg/clone_ft_fade` | s4 | `diagonal_leg/simple_clearance` |
+| s1 | `diagonal_leg/simple_speed` | s5a | `diagonal_leg/simple_alive` |
+| s2 | `diagonal_leg/simple_idle` | s5b | `diagonal_leg/simple_idle2` |
+| s3 | `diagonal_leg/simple_hw` | s5c | `diagonal_leg/simple_idle2_alive` |
 
-\* scaled by the curriculum k and bounded.  Failure (foot above 12 cm, a joint
-bent past 0.9 rad, or the carriage at a rail end) costs `failure_penalty` 5.0
-and ends the episode.
+| Term | What it measures | v5 | s1 | s2 | s3 | s4 | s5a | s5b | s5c |
+|---|---|---|---|---|---|---|---|---|---|
+| `vel` speed match | `v_1s` vs target, bell curve of width `vel_sigma` 0.03 m/s, 0..1 | 2.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 |
+| `vel_l2` speed error | squared gap `v_1s` − target | 0.02 | — | — | — | — | — | — | — |
+| `prog` progress | `v_1s` ÷ target, 0..1.5 | 0.5 | — | — | — | — | — | — | — |
+| `idle` idling | shortfall of `v_0.5s` from target, 0..1 | 1.0 | — | 0.5 | 0.5 | 0.5 | 0.5 | 1.0 (0.3 s) | 1.0 (0.3 s) |
+| `rail` rail ends | carriage within 30 % of a rail end | 0.5 | — | — | — | — | — | — | — |
+| `foot` foot height | foot above 3 cm (`foot_free`) | 0.3 | — | — | — | — | — | — | — |
+| `lat` foot sideways | foot beyond 10 cm (`lat_free`) of the rail line | 0.5 | — | — | — | — | — | — | — |
+| `effort` | squared servo pull | 0.02 | — | — | — | — | — | — | — |
+| `ten` tension | cable tension | 0.001 | — | — | — | — | — | — | — |
+| `action_l2` | policy output before clipping | 0.005 | — | — | — | — | — | — | — |
+| `rate` smooth servos * | change of servo targets per step | 0.5 × k | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 |
+| `accel` jerk * | abrupt reversals of servo targets | 2.5 × k | — | — | — | — | — | — | — |
+| `shock` tension shock * | cable tension jumps (20 N in one step = 1) | 0.8 × k | — | — | — | — | — | — | — |
+| `tlim` tension limit * | cables above 70 % of max servo force | 1.0 × k | — | — | 0.5 | 0.5 | 0.5 | 0.5 | 0.5 |
+| `blim` bend limit * | joints above 80 % of the bend limit | 1.0 × k | — | — | — | — | — | — | — |
+| `impact` foot impact * | foot force above 2× standing load (31 N) | 0.5 × k | — | — | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 |
+| `slip` foot slip * | foot sliding while planted | 0.2 × k | — | — | — | — | — | — | — |
+| `clearance` | foot lifted 0.2–1.7 cm, 0..1 | — | — | — | — | 0.2 | 0.2 | 0.2 | 0.2 |
+| `alive` | 1 every step the episode runs | — | — | — | — | — | 0.4 | — | 0.9 |
+| failure penalty | foot > 12 cm, joint > 0.9 rad, or carriage at a rail end; episode ends | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 |
+| **terms** | (including failure) | **18** | **3** | **4** | **6** | **7** | **8** | **7** | **8** |
 
-The **scored speed** is the carriage speed averaged over about one stride
-(`vel_avg_tau` 1 s).  This is the key v4 change: one leg moves the carriage in
-pulses, and scoring the instantaneous speed ranked every gait below standing still.
+| Setting | v5 | s1–s5 |
+|---|---|---|
+| Cost curriculum `k = k0^(kd^iteration)` | 0.05 → ~0.3 at iteration 300 → ~0.86 at 1000 | off (`curriculum_k0` 1) |
+| Cost cap (`bound_costs`) | on | off |
 
-### v5 (the default since 2026-11-24): v4 plus an idling cost
+## Preset history
 
-| Term | Rewards or penalises | Weight field | v5 value |
-|---|---|---|---|
-| `idle` | shortfall of the speed averaged over `idle_tau` 0.5 s from the command, 0..1 | `idle_weight` | 1.0 |
+| Preset | Change | Why |
+|---|---|---|
+| v1 | original | — |
+| v2 | ramped target, smoothness and damage costs with curriculum | protect hardware |
+| v3 | foot may lift 3 cm / swing 10 cm sideways for free | the foot must swing around the side to come forward |
+| v4 | score `v_1s` instead of instantaneous speed | instantaneous speed ranked every gait below standing still |
+| v5 | + `idle` | v4 let policies push hard, then stand still 60–78 % of each pass |
 
-Why: the 1 s average lets a policy push hard for a moment and then stand
-still, and still score close to the command.  PPO fine-tunes of the clone
-drifted into exactly that under v4 (still 60 to 78 % of each pass).  On the
-3 N rail the scripted walk and its clone average a shortfall of about 0.22;
-the idling policies 0.47 to 0.57.
+## Change the reward
 
-TensorBoard logs each term's weighted value as `/r_<name>`; they sum to
-`/reward_mean` before the bounded-cost cap and the failure penalty.  `/clipped`
-is the share of steps where the cap applied.
+- **Try a change:** put the weights in an experiment file ([experiments/](experiments/), `env:` takes any
+  `RigConfig` field), or for a quick test `train.py --set idle_weight=2.0` (typos are an error).
+- **Do not add a preset for a tweak.** A new preset (`"v6"` in `PRESETS`) is only for a reward the team
+  agrees is the new standard. Never edit old presets: past runs refer to them.
+- **Add a term:**
+  1. `def my_term(s, c) -> float` in rewards.py (`s` = `StepState`, `c` = config dict).
+  2. `Term("my_term", my_term, "my_term_weight")` in `TERMS`; add `curriculum=True, bounded=True` for a hardware cost.
+  3. `my_term_weight: float = 0.0` in `RigConfig` (0 keeps every preset unchanged).
+  4. A quantity `StepState` lacks: add it and fill it in `SingleLegRigEnv._reward_one`.
+  5. Parameters that only change the reward: add to `REWARD_FIELDS` (lockstep scoring relies on it).
+- Each term is logged to TensorBoard as `/r_<name>` (weighted); they sum to `/reward_mean` before the cap
+  and failure penalty. `/clipped` = share of steps where the cap applied.
 
-## Try a change without editing code
-
-Any `RigConfig` field can be set from the command line:
-
-```
-python -m single_leg_demo.train --run-name my_test --set accel_weight=1.0 --set lat_free=0.15
-```
-
-A misspelt field is an error, not a silent no-op.  Values are parsed by the
-field's type (`true`/`false`, numbers, `(0.3, 1.0)` for ranges).
-
-## Add a term
-
-1. Write the function in [rewards.py](rewards.py): `def my_term(s, c) -> float`,
-   positive for good, negative for a cost.  `s` is the `StepState`, `c` the config dict.
-2. Add `Term("my_term", my_term, "my_term_weight")` to `TERMS` (add
-   `curriculum=True, bounded=True` for a smoothness or damage cost).
-3. Add `my_term_weight: float = 0.0` to `RigConfig` in [rig_env.py](rig_env.py).
-   Default 0 keeps every existing preset unchanged.
-4. If the term needs a quantity `StepState` lacks, add the field there and fill
-   it in `SingleLegRigEnv._reward_one`.  If it depends on history the policy
-   cannot see (like an average), consider giving it to the critic as well
-   (`_obs_critic`), as v4 does with the scored speed.
-5. Add its parameter names to `REWARD_FIELDS` in rewards.py if they only
-   change the reward (lockstep scoring relies on this list).
-6. To try a reward change, put the weights in an experiment file
-   (`single_leg_demo/experiments/`, see its README): `env:` takes any field,
-   e.g. `idle_weight: 2.0`.  **Do not add a preset for a tweak.**  A new preset
-   (`"v6": {...}` in `PRESETS`) is only for a reward the team has agreed is the
-   new standard, as v5 became.  Never edit old presets: past runs refer to them.
-
-## Check before you train
-
-A training run takes about 30 minutes; these take seconds.
+## Check before training (seconds)
 
 ```
-python -m single_leg_demo.reward_check.preference --set my_term_weight=0.5
-python -m single_leg_demo.reward_check.preference --compare v1 v4
-python -m single_leg_demo.reward_check.lockstep --a v4 --b v4 --set-b my_term_weight=0.5 \
-    logs/single_leg_demo/RUN/model_998.pt ...
+python -m single_leg_demo.reward_check.preference --compare v5 diagonal_leg/simple_clearance   # walk must beat standing
+python -m single_leg_demo.reward_check.lockstep --a v5 --b v5 --set-b my_term_weight=0.5 RUN/model.pt ...
 python -m unittest tests.test_single_leg_demo
 ```
 
-- **Preference test** (about 3 s): scores a scripted walk, a jerky walk, a noisy
-  walk, a burst walk (1 s walking, 1 s frozen, repeated) and standing still.
-  The walk must beat standing (else FAIL: training will find standing), and
-  should beat the jerky, noisy and burst walks (else WARN).
-- **Lockstep scoring:** scores trained checkpoints under two rewards on exactly
-  the same motion, plus reward-free measures (distance covered / asked, foot
-  lifts).  A good reward ranks policies by how well they do the task.
-- The unit tests include the preference test: v4 must pass and v1 must fail.
+| Check | What it does | Pass |
+|---|---|---|
+| preference | scores scripted walk, jerky walk, noisy walk, burst walk (1 s on, 1 s off), standing still | walk > standing (else FAIL); walk > the others (else WARN) |
+| lockstep | scores trained checkpoints under two rewards on identical motion | a good reward ranks policies by how well they walk |
 
-## Compare rewards by fine-tuning the clone
+Passing the preference test is necessary, not sufficient.
 
-PPO from scratch has not found a gait, so it cannot tell rewards apart.
-Instead, start every reward from the same behaviour clone of the scripted
-walk ([clone.py](clone.py)) and see whether the reward improves the gait,
-keeps it, or turns it into something worse.  Keep everything but the reward
-fixed, and run 3 seeds:
+## Compare rewards
+
+PPO from scratch has not found a gait, so every reward starts from the same behaviour clone of the scripted
+walk ([clone.py](clone.py)) and is judged on whether it improves it. A new reward is a new experiment file
+built on `diagonal_leg/clone_ft_fade` (or one of the `simple_*` files), so everything but the reward stays
+fixed. Train 3 seeds, then compare on the same robots:
 
 ```
-python -m single_leg_demo.train --resume logs/single_leg_demo/clone_hw/model_0.pt \
-    --run-name ft_v5_s0 --reward v5 --seed 0 --dr --rail-friction 3 \
-    --cmd-min 0.05 --cmd-max 0.08 --actor-freeze 30 --warmup 0 --iterations 300 \
-    --kl-clone 1.0 --kl-half-life 300 --kl-floor 0.3
-python -m single_leg_demo.reward_check.passes --group --label v5 \
-    logs/single_leg_demo/ft_v5_s*/model_300.pt
+python -m single_leg_demo.train --experiment diagonal_leg/simple_clearance --seed 0    # and --seed 1, 2
+python -m single_leg_demo.reward_check.compare \
+    v5="logs/single_leg_demo/diagonal_leg-clone_ft_fade_s*/model_298.pt" \
+    s4="logs/single_leg_demo/diagonal_leg-simple_clearance_s*/model_298.pt"
 ```
 
-- The KL anchor (`--kl-clone`) stops PPO from losing the gait in the first
-  iterations.  It also hides reward flaws, so use the same anchor for every
-  reward you compare, with a floor so it never fades to zero.
-- Judge with [passes.py](reward_check/passes.py) (time moving, still, wrong
-  way; distance per pass; rail-end failures), then watch the finalists.  A
-  single averaged distance hides a policy that pushes and then idles.
-- This tests whether a reward keeps and refines a gait, not whether it can
-  discover one from scratch.
+- **Anchor:** `kl_floor: 0` lets the anchor fade. With floor 0.3, every reward stayed identical to the clone.
+- **The clone** (`logs/single_leg_demo/clone_hw4/model_0.pt`) is not in git; the commands to make it are in
+  `clone_ft_fade.yaml`.
+- **[compare.py](reward_check/compare.py)** runs every checkpoint on the same robots (nominal + 64
+  randomized), all robots of one checkpoint batched in one env. **[passes.py](reward_check/passes.py)** is the
+  older per-pass report: one robot at a time, fewer metrics.
+- **Memory:** each training or scoring process reserves several GB; about 9 at once fit in 16 GB of RAM.
+- **Judge with these metrics** (compare.py), per 4 s pass, on nominal and randomized physics:
 
-## Lessons so far
+| Metric | Meaning | Good |
+|---|---|---|
+| distance / asked | distance moved ÷ target × time | 1.0 (above = too fast) |
+| within ±20 % | share of passes within 20 % of target speed | high; **main tracking number** |
+| still / wrong way | share of time moving < 1 cm/s / backward | low (one leg always pauses during the swing) |
+| foot lifts per pass | foot above 1 cm | several; ~0 = dragging |
+| cables at force limit | share of steps with a cable ≥ 95 % of its servo's limit | low (servo wear) |
+| failures | episodes ended early, and why | 0 |
 
-- **Passing the preference test is necessary, not sufficient.**  As of
-  2026-11-19, PPO trained from scratch has not learned to walk under any preset
-  (v4 covered about 10 % of the asked distance at 0.2 N rail friction and 0 % at
-  3 N).  Turning off the rate, jerk and shock costs did not change that.
-  Likely causes, both unverified: walking needs a coordinated
-  plant-push-swing that random exploration rarely finds, and runs are short.
-- **v4 rewards covering distance, not steps.**  A policy can score well by
-  leaning or shuffling.  A term that asks for foot lifts is an open idea.
-- **Costs on action changes also charge PPO's exploration noise** (action std
-  about 0.5).  Watch `/r_accel` and `/clipped` early in a run: if the costs
-  grow with k while the policy is not changing, they are mostly pricing noise.
-- **Judge gaits per pass, not by total distance.**  A KL fine-tune under v4
-  reached 93 % of the asked distance while standing still 60 to 78 % of each
-  pass.  It looked idle on video; the averaged number looked fine.
-- **Do not punish the side swing.**  The foot touches the floor anywhere within
-  about 4 cm of under the hip, so a step has to swing around the side (why
-  `lat_free` and `foot_free` exist).
+An average of distance / asked near 1.0 can hide passes that are far too slow and far too fast. Look at
+within ±20 % too.
+
+## Results (2026-11-29, diagonal leg, clone fine-tunes, 3 seeds, 64 randomized robots, rail −3 to +0.5 mm)
+
+| Reward | Terms | Distance / asked | Within ±20 % | Still | Foot lifts | Cables at limit | Failures |
+|---|---|---|---|---|---|---|---|
+| clone (start) | – | 0.70 | 33 % | 59 % | 1.3 | 18 % | 0/64 |
+| v5 | 18 | 0.94 | 45 % | 51 % | 2.7 | 21 % | 5/192 |
+| s1 | 3 | 0.86 | 37 % | 51 % | 1.8 | 24 % | 7/192 |
+| s2 | 4 | 0.95 | 45 % | 51 % | 2.6 | 22 % | 7/192 |
+| s3 | 6 | 0.94 | 46 % | 52 % | 2.3 | 16 % | 6/192 |
+| s4 | 7 | 0.94 | 48 % | 49 % | 2.8 | 18 % | 6/192 |
+| s5a | 8 | 0.94 | 48 % | 49 % | 2.7 | 20 % | 4/192 |
+| s5b | 7 | 0.95 | 48 % | 49 % | 3.0 | 20 % | 3/192 |
+| s5c | 8 | 0.95 | 45 % | 49 % | 3.1 | 22 % | 7/192 |
+
+Seeds of one reward differ by up to 0.13 in distance / asked, so v5 and s2–s5 are tied. All failures were
+classified as rail ends (anything that is not a high foot or an over-bent joint is counted as one). On nominal
+physics the fine-tunes run 1.4–1.5× too fast; the stronger, shorter idling cost (s5b, s5c) brings that to 1.3×.
+
+## Lessons
+
+- **Few terms are enough.** s2 (4 terms) walks as well as v5 (18). The idling cost earns its place (s1 without it is worse).
+- **`tlim` protects the servos at no cost to walking** (cables at limit 16 % vs 21 %). `impact` never triggered (peaks ~60 N, threshold 62 N).
+- **Do not penalise instantaneous stillness.** One leg must stop the carriage during every swing; v1–v3 scored instantaneous speed and preferred standing.
+- **Keep the step reward ≥ 0 for a robot that keeps going.** If standing still scores below 0, ending the episode early (−5 once) beats carrying on; `alive` or the cost cap prevents this. In practice `alive` did not change the rail-end failures (s5a 4/192 vs s4 6/192, within noise), so they come from overshooting, not from choosing to fail.
+- **Stillness (~50 % on randomized robots) did not move with any reward**, including a doubled idling cost (s5b). It is set by the physics of one leg (the carriage stops during every swing) and by robots that cannot keep up, not by the reward.
+- **The policy cannot sense carriage speed** (no IMU, no rail sensor), so it cannot speed up on a sticky rail or slow down on a slippery one. This caps speed tracking for any reward.
+- **The fine-tunes walk at one speed** (~0.08 m/s on nominal physics whatever the target), inherited from the scripted gait.
+- **The physics sets the ceiling.** Rail height (foot cannot lift below about −2 mm), rail friction (2× halves the speed) and servo gain (0.7× halves it) explain 72 % of speed variation across randomized robots. See [domain_randomization.md](domain_randomization.md).
+- **Do not punish the side swing.** The foot must swing around the side to come forward (why `lat_free` and `foot_free` exist).
+- **Costs on action changes also charge PPO's exploration noise.** Watch `/r_accel` and `/clipped` early in a run.
